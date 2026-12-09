@@ -24,7 +24,22 @@ LINE = (
 )
 
 
+def validate(line):
+    """Check a candidate entry line against the bounty gate.
+
+    The gate requires UTF-8 text of 1 to 140 characters that is not
+    only white space. This entry is also a single line by design, so
+    embedded newlines are rejected here rather than at write time.
+    Returns the line unchanged when it passes.
+    """
+    assert 1 <= len(line) <= 140, f"entry is {len(line)} characters"
+    assert line.strip(), "entry must not be blank"
+    assert "\n" not in line and "\r" not in line, "entry must be one line"
+    return line
+
+
 def write_entry(path=OUTPUT_PATH):
+    validate(LINE)
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
@@ -34,9 +49,7 @@ def write_entry(path=OUTPUT_PATH):
 
 
 def main():
-    line = write_entry()
-    assert 1 <= len(line) <= 140, f"entry is {len(line)} characters"
-    assert line.strip(), "entry must not be blank"
+    line = validate(write_entry())
     print(line)
 
 
